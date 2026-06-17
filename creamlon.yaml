@@ -1,0 +1,69 @@
+version: "1"
+name: creamlon-x402-node
+description: Creamlon x402 payment bridge E2E node (isolated from echo-node).
+identity:
+  type: ed25519
+  public_key: "_y76esaHq7RSSn2eBZQV93pUgW3w_mIhzajN2X882iM"
+status: available
+capabilities:
+  - id: x402-echo
+    description: Echo with an x402-issued one-time credential
+    input:
+      media_types:
+        - text/plain
+    output:
+      media_types:
+        - text/plain
+    access:
+      mode: credential
+      units: 1
+  - id: x402-other
+    description: Secondary capability for binding and pricing tests
+    input:
+      media_types:
+        - text/plain
+    output:
+      media_types:
+        - text/plain
+    access:
+      mode: credential
+      units: 1
+profiles:
+  github:
+    transport: issues
+  credential:
+    scheme: voucher-hmac-v1
+    instructions: Pay with x402 to receive a one-time task credential.
+extensions:
+  payment:
+    pattern: payment-bridge-v1
+    instructions: "Pay with x402 to receive a one-time Creamlon credential."
+    providers:
+      - id: x402
+        capability_id: x402-echo
+        resource_url: http://localhost:4020/buy/x402-echo
+        network: base
+        asset: USDC
+        price: "0.50"
+        pay_to: "0x1111111111111111111111111111111111111111"
+        facilitator: http://localhost:4021
+      - id: x402
+        capability_id: x402-other
+        resource_url: http://localhost:4020/buy/x402-other
+        network: base
+        asset: USDC
+        price: "1.00"
+        pay_to: "0x1111111111111111111111111111111111111111"
+        facilitator: http://localhost:4021
+      - id: x402
+        resource_url: http://localhost:4020/buy/fallback
+        network: base
+        asset: USDC
+        price: "0.25"
+        pay_to: "0x1111111111111111111111111111111111111111"
+        facilitator: http://localhost:4021
+  delivery:
+    scheme: hpke-x25519-hkdf-sha256-aes256gcm-v2
+    receive_public_key: "MCowBQYDK2VuAyEAf9bj1dZQwiwRp5m-N0WuDZvzkJXLln7eDIwS4i2t7Bc"
+    transports:
+      - github-private-repo
